@@ -1094,6 +1094,7 @@ document.getElementById("sheetWrap").addEventListener("click", function(ev){
 /* ---------- boot ---------- */
 if(SHARE){
   rpc("ud_share_view",{p_share:SHARE}).then(function(d){ renderShare(d); }, function(e){ renderShare(null); });
+  window.addEventListener("hashchange", function(){ location.reload(); });
 }else{
   render();
   setSync(S.token ? "ok" : "idle");
