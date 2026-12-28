@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f7a45">
+<meta name="description" content="Udhaar Hisaab - dukaan ka udhaar, jama aur reminder ek jagah.">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Udhaar Hisaab</title>
+<style>
+  :root{
+    --bg:#f5f3ec; --card:#ffffff; --ink:#14251c; --muted:#6d7b73; --line:#e7e3d7;
+    --brand:#0f7a45; --brand-d:#0a5c34; --danger:#b3261e; --amber:#b45309;
+    --soft:#f7f6f0; --wa:#25d366;
+    --shadow:0 1px 2px rgba(20,37,28,.05), 0 6px 18px rgba(20,37,28,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;
+    background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(88px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:560px;margin:0 auto;min-height:100vh;position:relative}
+  button{font-family:inherit;cursor:pointer}
+  .appbar{position:sticky;top:0;z-index:8;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px 14px}
+  .appbar .ttl{flex:1;min-width:0}
+  .appbar .ttl b{display:block;font-size:16.5px;font-weight:750;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .appbar .ttl span{font-size:11.5px;color:var(--muted);letter-spacing:.3px;text-transform:uppercase;font-weight:650}
+  .iconbtn{width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--card);
+    display:grid;place-items:center;color:var(--ink);flex:0 0 auto}
+  .iconbtn:active{background:var(--soft)}
+  .langbtn{height:42px;border-radius:13px;border:1px solid var(--line);background:var(--card);
+    display:flex;align-items:center;gap:6px;padding:0 11px;font-size:13px;font-weight:700;color:var(--ink);flex:0 0 auto}
+  .langbtn:active{background:var(--soft)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#c9c4b6;flex:0 0 auto}
+  .dot.ok{background:#16a34a}.dot.busy{background:#eab308}.dot.off{background:#dc2626}
+  .hero{margin:14px 14px 0;border-radius:20px;padding:18px 18px 16px;color:#fff;
+    background:radial-gradient(120% 120% at 100% 0%, #15915a 0%, #0f7a45 45%, #0a5c34 100%);
+    box-shadow:0 10px 24px rgba(10,92,52,.22)}
+  .hero .lbl{font-size:12.5px;opacity:.86;font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+  .hero .big{font-size:35px;font-weight:800;letter-spacing:-1.2px;margin:3px 0 0}
+  .hero .big small{font-size:20px;font-weight:700;opacity:.85;margin-right:2px}
+  .hero .sub{font-size:13px;opacity:.92;margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pill{background:rgba(255,255,255,.16);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:650}
+  .searchrow{display:flex;gap:8px;margin:14px 14px 0}
+  .searchbox{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:0 12px;height:48px;box-shadow:var(--shadow)}
+  .searchbox input{flex:1;border:0;outline:0;background:none;font-family:inherit;font-size:16px;color:var(--ink);min-width:0}
+  .searchbox svg{color:var(--muted);flex:0 0 auto}
+  .chip{height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);
+    font-size:13.5px;font-weight:700;color:var(--muted);box-shadow:var(--shadow)}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .list{margin:12px 14px 0;background:var(--card);border:1px solid var(--line);border-radius:18px;
+    overflow:hidden;box-shadow:var(--shadow)}
+  .row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;min-height:70px;background:var(--card);
+    border:0;border-bottom:1px solid var(--line);text-align:left;color:inherit;font-size:16px}
+  .row:last-child{border-bottom:0}
+  .row:active{background:var(--soft)}
+  .avatar{width:42px;height:42px;border-radius:14px;flex:0 0 auto;display:grid;place-items:center;
+    font-weight:750;font-size:16px;background:#eaf4ee;color:var(--brand-d)}
+  .row .nm{flex:1;min-width:0}
+  .row .nm b{display:block;font-size:16px;font-weight:680;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .nm span{font-size:12.5px;color:var(--muted)}
+  .row .amt{font-size:16.5px;font-weight:780;color:var(--danger);white-space:nowrap;letter-spacing:-.3px}
+  .row .amt.zero{color:var(--muted);font-weight:650}
+  .row .chev{color:#c9c4b6;flex:0 0 auto;display:grid;place-items:center}
+  .empty{padding:36px 24px;text-align:center;color:var(--muted);font-size:14.5px;line-height:1.6}
+  .empty b{color:var(--ink)}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border:0;
+    border-radius:16px;font-size:17px;font-weight:750;background:var(--brand);color:#fff;letter-spacing:-.2px}
+  .btn:active{background:var(--brand-d)}
+  .btn.red{background:var(--danger)}
+  .btn.wa{background:var(--wa);color:#0b3d20}
+  .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
+  .btn.sm{height:48px;font-size:15px}
+  .btn:disabled{opacity:.55}
+  .btnrow{display:flex;gap:10px;margin:14px 14px 0}
+  .btnrow .btn{margin:0}
+  .fab{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));width:60px;height:60px;border:0;
+    border-radius:20px;background:var(--brand);color:#fff;font-size:32px;line-height:1;font-weight:400;
+    box-shadow:0 10px 22px rgba(15,122,69,.35);z-index:6;display:grid;place-items:center}
+  .fab:active{background:var(--brand-d)}
+  @media(min-width:600px){.fab{right:calc(50% - 280px + 16px)}}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+  .nav .in{max-width:560px;margin:0 auto;display:flex}
+  .nav button{flex:1;border:0;background:none;padding:6px 0 3px;display:grid;justify-items:center;gap:3px;
+    color:var(--muted);font-size:11.5px;font-weight:700;position:relative}
+  .nav button svg{width:23px;height:23px}
+  .nav button.on{color:var(--brand-d)}
+  .nav .badge{position:absolute;top:2px;right:calc(50% - 26px);background:var(--danger);color:#fff;font-size:10px;
+    font-weight:750;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
+  .field{margin:14px 14px 0}
+  .field > span{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px;
+    letter-spacing:.3px;text-transform:uppercase}
+  .field input,.field textarea,.field select{width:100%;border:1px solid var(--line);background:var(--card);
+    border-radius:14px;padding:14px;font-size:17px;font-family:inherit;color:var(--ink);outline:0}
+  .field input:focus,.field textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,122,69,.12)}
+  .field textarea{min-height:112px;font-size:15px;line-height:1.5;resize:vertical}
+  .hint{font-size:12.5px;color:var(--muted);margin:7px 14px 0;line-height:1.5}
+  .card{margin:14px 14px 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 5px;font-size:15px;font-weight:750}
+  .card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+  .card .kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .card .kv:last-child{border-bottom:0}
+  .card .kv span{color:var(--muted)}
+  .seg{display:flex;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:5px}
+  .seg button{flex:1;border:0;background:none;border-radius:10px;padding:11px 4px;font-size:13.5px;font-weight:700;color:var(--muted)}
+  .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(20,37,28,.12)}
+  .login{padding:26px 0 20px}
+  .logo{width:76px;height:76px;border-radius:24px;margin:0 auto 16px;display:grid;place-items:center;
+    background:radial-gradient(120% 120% at 100% 0%, #15915a 0%, #0f7a45 50%, #0a5c34 100%);color:#fff;
+    font-size:38px;font-weight:800;box-shadow:0 12px 26px rgba(10,92,52,.28)}
+  .login h2{text-align:center;margin:0;font-size:26px;font-weight:800;letter-spacing:-.6px}
+  .login .tag{text-align:center;color:var(--muted);font-size:14px;margin:7px 24px 0;line-height:1.5}
+  .sheetwrap{position:fixed;inset:0;background:rgba(12,24,18,.5);display:none;align-items:flex-end;z-index:20}
+  .sheetwrap.open{display:flex}
+  .sheet{background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:24px 24px 0 0;
+    padding:10px 14px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;
+    animation:up .2s cubic-bezier(.2,.8,.2,1)}
+  @keyframes up{from{transform:translateY(24px);opacity:.5}to{transform:none;opacity:1}}
+  .grab{width:44px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 14px}
+  .sheet h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.4px}
+  .sheet .sub{color:var(--muted);font-size:13.5px;margin:4px 0 0;line-height:1.5}
+  .sheet .foot{display:grid;gap:10px;margin-top:18px}
+  .amount-in{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:16px;
+    padding:4px 14px;margin-top:14px;background:var(--soft)}
+  .amount-in span{font-size:24px;color:var(--muted);font-weight:750}
+  .amount-in input{flex:1;border:0;background:none;outline:0;font-family:inherit;font-size:32px;font-weight:800;
+    padding:12px 0;color:var(--ink);min-width:0;letter-spacing:-.5px}
+  .quick{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .quick button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 13px;
+    font-size:13.5px;font-weight:700;color:var(--ink)}
+  .quick button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .datein{margin-top:12px;display:flex;gap:8px;align-items:center}
+  .datein input{flex:1;border:1px solid var(--line);border-radius:14px;padding:14px;font-size:16px;
+    font-family:inherit;background:var(--card);color:var(--ink);outline:0}
+  .cb{margin-top:14px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .cb .r{display:flex;justify-content:space-between;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);font-size:15px}
+  .cb .r:last-child{border-bottom:0}
+  .cb .r span{color:var(--muted)}
+  .cb .r b{text-align:right}
+  .prev{margin-top:12px;background:var(--soft);border:1px solid var(--line);border-radius:16px;
+    padding:13px 14px;font-size:14.5px;line-height:1.55;white-space:pre-wrap}
+  .sechead{margin:22px 14px 8px;font-size:12px;font-weight:750;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
+  .ent{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .ent:last-child{border-bottom:0}
+  .ent .ic{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto}
+  .ent .ic.u{background:#fdecea;color:var(--danger)}
+  .ent .ic.j{background:#e7f6ed;color:var(--brand-d)}
+  .ent .mid{flex:1;min-width:0}
+  .ent .mid b{display:block;font-size:14.5px;font-weight:700}
+  .ent .mid span{font-size:12.5px;color:var(--muted)}
+  .ent .val{font-weight:780;font-size:15px;white-space:nowrap;letter-spacing:-.2px}
+  .ent .val.u{color:var(--danger)}.ent .val.j{color:var(--brand-d)}
+  .ent .del{border:0;background:none;color:#c9c4b6;padding:8px 2px 8px 8px;display:grid;place-items:center}
+  .wa-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line)}
+  .wa-row:last-child{border-bottom:0}
+  .wa-row .mid{flex:1;min-width:0}
+  .wa-row .mid b{display:block;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wa-row .mid span{font-size:12.5px;color:var(--muted)}
+  .wa-row .go{border:0;background:var(--wa);color:#0b3d20;border-radius:13px;padding:11px 14px;
+    font-size:13.5px;font-weight:750;white-space:nowrap}
+  .wa-row .go.muted{background:var(--soft);color:var(--muted)}
+  .sent{color:var(--brand-d);font-weight:750}
+  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(16px);bottom:calc(100px + env(safe-area-inset-bottom));
+    background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;font-weight:650;
+    opacity:0;transition:.22s;pointer-events:none;z-index:30;max-width:92vw;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .err{color:var(--danger);font-size:13.5px;margin:12px 14px 0;font-weight:650;min-height:1px}
+  .spacer{height:22px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="sheetwrap" id="sheetWrap"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ============================================================
+   Udhaar Hisaab - dukaan ka udhaar/jama register
+   Data: Supabase (phone + PIN). Local copy for fast open.
+   Language: हिंदी / English / Hinglish
+   ============================================================ */
+var SB_URL = "https://vxtkxdnurrnfutaqnrhi.supabase.co";
+var SB_KEY = "sb_publishable_NR75I4zXOrT8SNYW93-mYw_FTx2hE1g";
+var LS_KEY = "udhaar_v1";
+var LANGS = ["hi", "en", "hinglish"];
+var LANG_LABEL = {hi:"हिंदी", en:"English", hinglish:"Hinglish"};
+
+var I18N = {
+hi: {
+  lang_title:"भाषा चुनो", lang_sub:"पूरा ऐप इसी भाषा में दिखेगा।",
+  app_name:"उधार हिसाब",
+  nav_due:"बाकी", nav_remind:"याद", nav_shop:"दुकान",
+  login_title:"उधार हिसाब", login_tag:"दुकान का उधार, जमा और रिमाइंडर — एक जगह।",
+  login_new:"नई दुकान", login_old:"पहले से है",
+  f_shopname:"दुकान का नाम", ph_shopname:"जैसे: शर्मा किराना",
+  f_phone:"मोबाइल नंबर", ph_phone:"10 अंक का नंबर", f_pin:"4 अंक का पिन", ph_pin:"याद रहने वाला पिन",
+  pin_hint:"पिन से ही आपका हिसाब खुलता है। फोन खो जाए तो इसी नंबर और पिन से पूरा हिसाब वापस मिल जाएगा।",
+  btn_open:"दुकान खोलो", btn_enter:"अंदर आओ",
+  home_due_label:"कुल बाकी", home_people:"{n} लोगों से लेना है",
+  search_ph:"नाम या नंबर से खोजो", chip_due:"बाकी", chip_all:"सब",
+  empty_none:"अभी कोई ग्राहक नहीं।<br>नीचे <b>+</b> दबाओ और पहला नाम डालो।",
+  empty_nomatch:"कुछ नहीं मिला।",
+  row_days:"{n} दिन से बाकी", row_clear:"हिसाब साफ",
+  cust_due:"बाकी है", cust_clear:"हिसाब साफ", cust_nophone:"नंबर नहीं डाला",
+  btn_udhaar:"उधार दिया", btn_jama:"पैसा मिला", btn_wa:"व्हाट्सएप रिमाइंडर भेजो",
+  sec_history:"हिसाब की लिस्ट", empty_entries:"अभी कोई एंट्री नहीं। ऊपर से उधार या जमा डालो।",
+  btn_edit_cust:"नाम / नंबर बदलो",
+  ent_udhaar:"उधार दिया", ent_jama:"पैसा मिला",
+  sheet_udhaar_t:"उधार दिया", sheet_jama_t:"पैसा मिला", sub_due_now:"अभी बाकी ₹{amt}",
+  f_amount:"रकम", ph_amount:"0", f_date:"तारीख", f_note:"नोट (जरूरी नहीं)", ph_note:"जैसे: अत्तर, सामान, कैश",
+  btn_save:"सेव करो", btn_cancel:"रद्द करो", quick_full:"पूरा ₹{amt}",
+  sheet_new_cust:"नया ग्राहक", sheet_edit_cust:"ग्राहक बदलो",
+  sub_new_cust:"नाम जरूरी है। नंबर डालेंगे तो व्हाट्सएप रिमाइंडर एक टैप में चला जाएगा।",
+  f_name:"नाम", ph_name:"जैसे: रमेश भाई", f_phone_opt:"मोबाइल नंबर (जरूरी नहीं)",
+  f_opening:"शुरू का उधार", opening_hint:"शुरू का उधार (जरूरी नहीं)। अभी कुछ नहीं लेना तो 0 छोड़ दो।",
+  yaad_t:"आज के रिमाइंडर", yaad_head:"{n} लोगों को याद दिलाना है", yaad_head_none:"आज कोई रिमाइंडर नहीं",
+  yaad_sub:"जिनका {n} दिन से ज्यादा हो गया। मैसेज पहले दिखेगा, भेजना आप।",
+  yaad_sub_none:"सब ठीक है। {n} दिन से ज्यादा पुराना कोई उधार नहीं है।",
+  btn_send_wa:"व्हाट्सएप", btn_add_num:"नंबर डालो", sent_today:"आज भेजा",
+  shop_manage:"दुकान", shop_meta:"{n} ग्राहक · ₹{amt} बाकी",
+  f_remind_days:"कितने दिन बाद रिमाइंडर दिखे", f_tpl:"व्हाट्सएप मैसेज",
+  tpl_hint:"{name} = ग्राहक का नाम, {amount} = बाकी रुपये, {shop} = दुकान, {days} = कितने दिन से",
+  btn_save_shop:"सेव करो", safe_t:"डेटा सुरक्षित है",
+  safe_b:"आपका हिसाब क्लाउड में रहता है। फोन खो जाए या नया फोन लो — इसी नंबर और पिन से पूरा हिसाब वापस मिल जाएगा।",
+  btn_logout:"लॉगआउट", logout_confirm:"लॉगआउट करना है? डेटा क्लाउड में सुरक्षित रहेगा।",
+  sheet_wa_t:"व्हाट्सएप रिमाइंडर", sheet_wa_sub:"नीचे देखो, फिर भेजो।",
+  cb_name:"नाम", cb_phone:"नंबर", cb_due:"बाकी", btn_wa_open:"व्हाट्सएप खोलो",
+  sheet_nophone_t:"नंबर नहीं है", sheet_nophone_sub:"व्हाट्सएप भेजने के लिए {name} का नंबर डालो।",
+  toast_saved:"सेव हो गया", toast_entry_del:"एंट्री हट गई", del_t:"एंट्री हटाएं?", del_yes:"हाँ, हटा दो", toast_cust_added:"ग्राहक जुड़ गया",
+  toast_cust_updated:"बदल गया", toast_login_back:"वापस आ गए", toast_registered:"दुकान खुल गई",
+  toast_wa_open:"व्हाट्सएप खुल गया — मैसेज भेज देना", toast_logout:"लॉगआउट हो गया",
+  toast_session:"दोबारा लॉगिन करो — सेशन पुराना हो गया",
+  toast_jama:"₹{amt} जमा हो गया", toast_udhaar:"₹{amt} उधार लिख दिया",
+  err_need_name:"नाम डालो।", err_need_phone:"नंबर 10 अंक का होना चाहिए।", err_need_amount:"रकम डालो।",
+  err_need_pin:"पिन डालो।", err_need_shop:"दुकान का नाम डालो।", err_need_pinlen:"पिन कम से कम 4 अंक का रखो।",
+  err_phone_exists:"यह नंबर पहले से जुड़ा है। 'पहले से है' से लॉगिन करो।",
+  err_bad_login:"नंबर या पिन गलत है। दोबारा कोशिश करो।",
+  err_locked:"बहुत बार गलत पिन। 10 मिनट बाद कोशिश करो।",
+  err_no_session:"सेशन खत्म। दोबारा लॉगिन करो।",
+  err_generic:"नहीं हो पाया। इंटरनेट देखकर दोबारा कोशिश करो।",
+  tpl_default:"नमस्ते {name} जी, {shop} से। आपका ₹{amount} बाकी है ({days} दिन से)। सुविधा हो तो जमा कर दीजिए। धन्यवाद।"
+},
+en: {
+  lang_title:"Choose language", lang_sub:"The whole app will use this language.",
+  app_name:"Udhaar Hisaab",
+  nav_due:"Dues", nav_remind:"Remind", nav_shop:"Shop",
+  login_title:"Udhaar Hisaab", login_tag:"Your shop's credit, payments and reminders in one place.",
+  login_new:"New shop", login_old:"Already have one",
+  f_shopname:"Shop name", ph_shopname:"e.g. Sharma Kirana",
+  f_phone:"Mobile number", ph_phone:"10 digit number", f_pin:"4 digit PIN", ph_pin:"a PIN you'll remember",
+  pin_hint:"Your PIN opens your ledger. If the phone is lost, the same number and PIN bring the whole ledger back.",
+  btn_open:"Open shop", btn_enter:"Sign in",
+  home_due_label:"Total pending", home_people:"{n} customers owe you",
+  search_ph:"Search by name or number", chip_due:"Dues", chip_all:"All",
+  empty_none:"No customers yet.<br>Tap <b>+</b> below and add the first name.",
+  empty_nomatch:"Nothing found.",
+  row_days:"pending {n} days", row_clear:"all settled",
+  cust_due:"Pending", cust_clear:"All settled", cust_nophone:"No number saved",
+  btn_udhaar:"Gave credit", btn_jama:"Got payment", btn_wa:"Send WhatsApp reminder",
+  sec_history:"Ledger", empty_entries:"No entries yet. Add credit or a payment above.",
+  btn_edit_cust:"Edit name / number",
+  ent_udhaar:"Credit given", ent_jama:"Payment received",
+  sheet_udhaar_t:"Credit given", sheet_jama_t:"Payment received", sub_due_now:"currently ₹{amt} pending",
+  f_amount:"Amount", ph_amount:"0", f_date:"Date", f_note:"Note (optional)", ph_note:"e.g. attar, goods, cash",
+  btn_save:"Save", btn_cancel:"Cancel", quick_full:"Full ₹{amt}",
+  sheet_new_cust:"New customer", sheet_edit_cust:"Edit customer",
+  sub_new_cust:"Name is required. Add a number and the WhatsApp reminder goes in one tap.",
+  f_name:"Name", ph_name:"e.g. Ramesh bhai", f_phone_opt:"Mobile number (optional)",
+  f_opening:"Opening balance", opening_hint:"Opening credit (optional). Leave 0 if nothing is due yet.",
+  yaad_t:"Today's reminders", yaad_head:"{n} people to remind", yaad_head_none:"No reminders today",
+  yaad_sub:"Pending longer than {n} days. You see the message first, you press send.",
+  yaad_sub_none:"All clear. Nothing older than {n} days.",
+  btn_send_wa:"WhatsApp", btn_add_num:"Add number", sent_today:"sent today",
+  shop_manage:"Shop", shop_meta:"{n} customers · ₹{amt} pending",
+  f_remind_days:"Show a reminder after how many days", f_tpl:"WhatsApp message",
+  tpl_hint:"{name} = customer name, {amount} = pending rupees, {shop} = shop, {days} = days pending",
+  btn_save_shop:"Save", safe_t:"Your data is safe",
+  safe_b:"Your ledger lives in the cloud. Lose the phone or buy a new one — the same number and PIN bring it all back.",
+  btn_logout:"Log out", logout_confirm:"Log out? Your data stays safe in the cloud.",
+  sheet_wa_t:"WhatsApp reminder", sheet_wa_sub:"Check it below, then send.",
+  cb_name:"Name", cb_phone:"Number", cb_due:"Pending", btn_wa_open:"Open WhatsApp",
+  sheet_nophone_t:"No number saved", sheet_nophone_sub:"Add {name}'s number to send a WhatsApp message.",
+  toast_saved:"Saved", toast_entry_del:"Entry removed", del_t:"Remove this entry?", del_yes:"Yes, remove", toast_cust_added:"Customer added",
+  toast_cust_updated:"Updated", toast_login_back:"Welcome back", toast_registered:"Shop is open",
+  toast_wa_open:"WhatsApp opened — press send", toast_logout:"Logged out",
+  toast_session:"Please sign in again — session expired",
+  toast_jama:"₹{amt} payment recorded", toast_udhaar:"₹{amt} credit recorded",
+  err_need_name:"Enter a name.", err_need_phone:"Number must be 10 digits.", err_need_amount:"Enter an amount.",
+  err_need_pin:"Enter your PIN.", err_need_shop:"Enter the shop name.", err_need_pinlen:"PIN must be at least 4 digits.",
+  err_phone_exists:"This number is already registered. Sign in with 'Already have one'.",
+  err_bad_login:"Wrong number or PIN. Try again.",
+  err_locked:"Too many wrong PINs. Try again in 10 minutes.",
+  err_no_session:"Session expired. Please sign in again.",
+  err_generic:"Could not do it. Check the internet and try again.",
+  tpl_default:"Hello {name}, this is {shop}. ₹{amount} is pending from your side ({days} days). Kindly pay when convenient. Thank you."
+},
+hinglish: {
+  lang_title:"Bhasha chuno", lang_sub:"Poora app isi bhasha me dikhega.",
+  app_name:"Udhaar Hisaab",
+  nav_due:"Baaki", nav_remind:"Yaad", nav_shop:"Dukaan",
+  login_title:"Udhaar Hisaab", login_tag:"Dukaan ka udhaar, jama aur reminder — ek jagah.",
+  login_new:"Nayi dukaan", login_old:"Pehle se hai",
+  f_shopname:"Dukaan ka naam", ph_shopname:"jaise: Sharma Kirana",
+  f_phone:"Mobile number", ph_phone:"10 ank ka number", f_pin:"4 ank ka PIN", ph_pin:"yaad rakhne wala PIN",
+  pin_hint:"PIN se hi aapka hisaab khulta hai. Phone kho jaye to isi number aur PIN se poora hisaab wapas mil jayega.",
+  btn_open:"Dukaan kholo", btn_enter:"Andar aao",
+  home_due_label:"Total baaki", home_people:"{n} logon se lena hai",
+  search_ph:"Naam ya number se dhoondo", chip_due:"Baaki", chip_all:"Sab",
+  empty_none:"Abhi koi customer nahi.<br>Neeche <b>+</b> dabao aur pehla naam daalo.",
+  empty_nomatch:"Kuch nahi mila.",
+  row_days:"{n} din se baaki", row_clear:"hisaab saaf",
+  cust_due:"Baaki hai", cust_clear:"Hisaab saaf", cust_nophone:"Number nahi daala",
+  btn_udhaar:"Udhaar diya", btn_jama:"Paisa mila", btn_wa:"WhatsApp reminder bhejo",
+  sec_history:"Hisaab ki list", empty_entries:"Abhi koi entry nahi. Upar se udhaar ya jama daalo.",
+  btn_edit_cust:"Naam / number badlo",
+  ent_udhaar:"Udhaar diya", ent_jama:"Paisa mila",
+  sheet_udhaar_t:"Udhaar diya", sheet_jama_t:"Paisa mila", sub_due_now:"abhi baaki ₹{amt}",
+  f_amount:"Amount", ph_amount:"0", f_date:"Tareekh", f_note:"Note (optional)", ph_note:"jaise: attar, saman, cash",
+  btn_save:"Save karo", btn_cancel:"Cancel", quick_full:"Poora ₹{amt}",
+  sheet_new_cust:"Naya customer", sheet_edit_cust:"Customer badlo",
+  sub_new_cust:"Naam zaroori hai. Number daalenge to WhatsApp reminder ek tap me chala jayega.",
+  f_name:"Naam", ph_name:"jaise: Ramesh bhai", f_phone_opt:"Mobile number (optional)",
+  f_opening:"Shuru ka udhaar", opening_hint:"Shuru ka udhaar (optional). Abhi kuch nahi lena to 0 chhod do.",
+  yaad_t:"Aaj ke reminder", yaad_head:"{n} logon ko yaad dilana hai", yaad_head_none:"Aaj koi reminder nahi",
+  yaad_sub:"Jinka {n} din se zyada ho gaya. Message pehle dikhega, bhejna aap.",
+  yaad_sub_none:"Sab theek hai. {n} din se zyada purana koi udhaar nahi hai.",
+  btn_send_wa:"WhatsApp", btn_add_num:"Number daalo", sent_today:"aaj bheja",
+  shop_manage:"Dukaan", shop_meta:"{n} customer · ₹{amt} baaki",
+  f_remind_days:"Kitne din baad reminder dikhaye", f_tpl:"WhatsApp message",
+  tpl_hint:"{name} = customer ka naam, {amount} = baaki rupaye, {shop} = dukaan, {days} = kitne din se",
+  btn_save_shop:"Save karo", safe_t:"Data safe hai",
+  safe_b:"Aapka hisaab cloud me rehta hai. Phone kho jaye ya naya phone lo — isi number aur PIN se poora hisaab wapas mil jayega.",
+  btn_logout:"Logout", logout_confirm:"Logout karna hai? Data cloud me safe rahega.",
+  sheet_wa_t:"WhatsApp reminder", sheet_wa_sub:"Neeche dekho, phir bhejo.",
+  cb_name:"Naam", cb_phone:"Number", cb_due:"Baaki", btn_wa_open:"WhatsApp kholo",
+  sheet_nophone_t:"Number nahi hai", sheet_nophone_sub:"WhatsApp bhejne ke liye {name} ka number daalo.",
+  toast_saved:"Save ho gaya", toast_entry_del:"Entry hat gayi", del_t:"Entry hatayein?", del_yes:"Haan, hata do", toast_cust_added:"Customer jud gaya",
+  toast_cust_updated:"Badal gaya", toast_login_back:"Wapas aa gaye", toast_registered:"Dukaan khul gayi",
+  toast_wa_open:"WhatsApp khul gaya — message bhej dena", toast_logout:"Logout ho gaya",
+  toast_session:"Dobara login karo — session purana ho gaya",
+  toast_jama:"₹{amt} jama ho gaya", toast_udhaar:"₹{amt} udhaar likh diya",
+  err_need_name:"Naam daalo.", err_need_phone:"Number 10 ank ka hona chahiye.", err_need_amount:"Amount daalo.",
+  err_need_pin:"PIN daalo.", err_need_shop:"Dukaan ka naam daalo.", err_need_pinlen:"PIN kam se kam 4 ank ka rakho.",
+  err_phone_exists:"Ye number pehle se juda hai. 'Pehle se hai' se login karo.",
+  err_bad_login:"Number ya PIN galat hai. Dobara try karo.",
+  err_locked:"Bahut baar galat PIN. 10 minute baad try karo.",
+  err_no_session:"Session khatam. Dobara login karo.",
+  err_generic:"Nahi ho paya. Internet check karke dobara try karo.",
+  tpl_default:"Namaste {name} ji, {shop} se. Aapka ₹{amount} baaki hai ({days} din se). Suvidha ho to jama kar dijiye. Dhanyavaad."
+}
+};
+
+function blank(){ return {token:null, shop:null, customers:[], entries:[], pending:[], reminded:{}, lang:"hinglish"}; }
+function load(){
+  try{ var raw=localStorage.getItem(LS_KEY); if(raw){ var o=JSON.parse(raw); var b=Object.assign(blank(),o); if(LANGS.indexOf(b.lang)<0) b.lang="hinglish"; return b; } }catch(e){}
+  return blank();
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
+var S = load();
+var route = {name:"home", id:null};
+var ui = {loginTab:"new", search:"", all:false, sync:"idle"};
+
+function t(k, vars){
+  var d = I18N[S.lang] || I18N.hinglish;
+  var s = (d[k] != null) ? d[k] : (I18N.hinglish[k] != null ? I18N.hinglish[k] : k);
+  if(vars) Object.keys(vars).forEach(function(key){ s = s.split("{"+key+"}").join(String(vars[key])); });
+  return s;
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function num(n){ n=Number(n||0); return isFinite(n)?n:0; }
+function inr(n){
+  var v = Math.round(num(n)*100)/100;
+  var frac = (Math.abs(v%1) > 0.001) ? 2 : 0;
+  return v.toLocaleString("en-IN",{minimumFractionDigits:frac, maximumFractionDigits:2});
+}
+function todayISO(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function parseISO(s){ if(!s) return null; var p=String(s).slice(0,10).split("-").map(Number); if(p.length<3||!p[0]) return null; return new Date(p[0],p[1]-1,p[2]); }
+function daysSince(s){ var d=parseISO(s); if(!d) return 0; var tt=parseISO(todayISO()); return Math.max(0, Math.round((tt-d)/86400000)); }
+function fmtDate(s){
+  var d=parseISO(s); if(!d) return "";
+  var n=daysSince(s);
+  if(n===0) return S.lang==="en"?"Today":(S.lang==="hi"?"आज":"Aaj");
+  if(n===1) return S.lang==="en"?"Yesterday":(S.lang==="hi"?"कल":"Kal");
+  var mn = S.lang==="hi"
+    ? ["जन","फर","मार्च","अप्रै","मई","जून","जुल","अग","सित","अक्ट","नव","दिस"][d.getMonth()]
+    : ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()];
+  return d.getDate()+" "+mn;
+}
+function uuid(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){var r=Math.random()*16|0;var v=c==="x"?r:(r&0x3|0x8);return v.toString(16);});
+}
+function initial(name){ var x=String(name||"?").trim(); return x?x[0].toUpperCase():"?"; }
+function waPhone(p){
+  var d = String(p||"").replace(/\D/g,"");
+  if(d.length===10) return "91"+d;
+  if(d.length===11 && d[0]==="0") return "91"+d.slice(1);
+  if(d.length===12 && d.indexOf("91")===0) return d;
+  return d;
+}
+function phonePretty(p){
+  var d=String(p||"").replace(/\D/g,"");
+  if(d.length===10) return d.slice(0,5)+" "+d.slice(5);
+  return d;
+}
+function showToast(msg){
+  var el=document.getElementById("toast");
+  el.textContent=msg; el.classList.add("on");
+  clearTimeout(showToast._t);
+  showToast._t=setTimeout(function(){ el.classList.remove("on"); }, 2800);
+}
+/* ---------- icons ---------- */
+function ic(name, size){
+  var s=size||24;
+  var p={
+    book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H19"/>',
+    bell:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+    store:'<path d="M3.5 9 5 4h14l1.5 5"/><path d="M4.5 9v10.5h15V9"/><path d="M9.5 19.5V14h5v5.5"/>',
+    search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    chev:'<path d="m9 6 6 6-6 6"/>',
+    back:'<path d="m15 6-6 6 6 6"/>',
+    globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/>',
+    up:'<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>',
+    down:'<path d="M12 5v14"/><path d="m6 13 6 6 6-6"/>',
+    trash:'<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    wa:'<path d="M20 11.8A8 8 0 0 1 8.3 19L4 20l1.1-4.2A8 8 0 1 1 20 11.8Z"/><path d="M8.8 8.5c0 3.4 2.9 5.8 5.9 6 .7 0 1.3-.6 1.3-1.3l-1.9-1-1 1c-1-.4-2.2-1.5-2.6-2.6l1-.9-1-1.9c-.7 0-1.7.2-1.7 1.7Z"/>'
+  };
+  return '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(p[name]||"")+'</svg>';
+}
+
+/* ---------- api ---------- */
+function rpc(fn, body){
+  return fetch(SB_URL+"/rest/v1/rpc/"+fn, {
+    method:"POST",
+    headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify(body||{})
+  }).then(function(res){
+    return res.text().then(function(txt){
+      var data=null;
+      try{ data = txt ? JSON.parse(txt) : null; }catch(e){ data=null; }
+      if(!res.ok){
+        var code=(data && (data.message||data.hint)) || ("HTTP "+res.status);
+        var err=new Error(code); err.code=code; throw err;
+      }
+      return data;
+    });
+  });
+}
+
+/* ---------- sync ---------- */
+var flushing=false, refreshing=false;
+function setSync(s){ ui.sync=s; var d=document.querySelector(".dot"); if(d) d.className="dot "+s; }
+function flush(){
+  if(flushing || !S.pending.length || !S.token) return Promise.resolve();
+  flushing=true; setSync("busy");
+  function step(){
+    if(!S.pending.length){ flushing=false; setSync("ok"); return Promise.resolve(); }
+    var p=S.pending[0];
+    return rpc(p.fn,p.body).then(function(){ S.pending.shift(); save(); return step(); },
+      function(e){ flushing=false; if(e.code==="NO_SESSION"){ doLogout(true); return; } setSync("off"); });
+  }
+  return step();
+}
+function refresh(){
+  if(!S.token || refreshing) return Promise.resolve();
+  refreshing=true;
+  return rpc("ud_pull",{p_token:S.token}).then(function(st){
+    refreshing=false;
+    if(st && st.shop){ S.shop=st.shop; S.customers=st.customers||[]; S.entries=st.entries||[]; save(); }
+    setSync("ok"); render();
+  }, function(e){
+    refreshing=false;
+    if(e.code==="NO_SESSION"){ doLogout(true); return; }
+    setSync("off");
+  });
+}
+function queue(fn, body){
+  S.pending.push({fn:fn, body:body}); save(); setSync("busy");
+  flush().then(function(){ if(!S.pending.length) refresh(); });
+}
+
+/* ---------- derived ---------- */
+function entriesOf(cid){
+  return S.entries.filter(function(e){ return e.customer_id===cid; })
+    .sort(function(a,b){
+      if(a.entry_date!==b.entry_date) return a.entry_date<b.entry_date?-1:1;
+      return String(a.created_at)<String(b.created_at)?-1:1;
+    });
+}
+function balOf(cid){
+  return entriesOf(cid).reduce(function(x,e){ return x + (e.kind==="udhaar" ? num(e.amount) : -num(e.amount)); },0);
+}
+function dueSince(cid){
+  var es=entriesOf(cid);
+  var paid=es.filter(function(e){return e.kind==="jama";}).reduce(function(x,e){return x+num(e.amount);},0);
+  for(var i=0;i<es.length;i++){
+    var e=es[i];
+    if(e.kind!=="udhaar") continue;
+    if(paid >= num(e.amount)){ paid -= num(e.amount); continue; }
+    return e.entry_date;
+  }
+  return es.length ? es[es.length-1].entry_date : null;
+}
+function custById(id){ for(var i=0;i<S.customers.length;i++){ if(S.customers[i].id===id) return S.customers[i]; } return null; }
+function totals(){
+  var out=0, people=0;
+  S.customers.forEach(function(c){ var b=balOf(c.id); if(b>0.5){ out+=b; people++; } });
+  return {out:out, people:people};
+}
+function reminderDays(){ return num(S.shop && S.shop.reminder_days) || 15; }
+function dueList(){
+  var gap=reminderDays(), out=[];
+  S.customers.forEach(function(c){
+    var b=balOf(c.id); if(b<=0.5) return;
+    var since=dueSince(c.id), d=since?daysSince(since):0;
+    if(d>=gap) out.push({c:c, bal:b, days:d, since:since});
+  });
+  out.sort(function(a,b){ return b.days-a.days; });
+  return out;
+}
+function balanceRows(includeZero){
+  var out=[];
+  S.customers.forEach(function(c){
+    var b=balOf(c.id);
+    if(!includeZero && b<=0.5) return;
+    var since=dueSince(c.id);
+    out.push({c:c, bal:b, days:since?daysSince(since):0, since:since});
+  });
+  out.sort(function(a,b){
+    if((a.bal>0.5)!==(b.bal>0.5)) return a.bal>0.5?-1:1;
+    return b.days-a.days;
+  });
+  return out;
+}
+function buildMsg(c, bal){
+  var tpl=(S.shop && S.shop.msg_template) ? S.shop.msg_template : t("tpl_default");
+  var since=dueSince(c.id);
+  return tpl
+    .replace(/\{name\}/g, String(c.name||"").split(" ")[0])
+    .replace(/\{amount\}/g, inr(bal))
+    .replace(/\{shop\}/g, (S.shop && S.shop.name) || "")
+    .replace(/\{days\}/g, String(since?daysSince(since):0));
+}
+
+/* ---------- auth ---------- */
+function doLogout(silent){
+  S.token=null; S.shop=null; S.customers=[]; S.entries=[]; S.pending=[];
+  save(); route={name:"home",id:null}; render();
+  showToast(silent ? t("toast_session") : t("toast_logout"));
+}
+function loginError(code){
+  if(code==="PHONE_EXISTS") return t("err_phone_exists");
+  if(code==="BAD_LOGIN") return t("err_bad_login");
+  if(code==="LOCKED") return t("err_locked");
+  if(code==="NO_SESSION") return t("err_no_session");
+  if(code==="BAD_PHONE") return t("err_need_phone");
+  if(code==="BAD_PIN") return t("err_need_pinlen");
+  return t("err_generic");
+}
+
+/* ---------- chrome ---------- */
+function appbar(title, sub, withBack){
+  return '<div class="appbar">'+
+    (withBack?'<button class="iconbtn" data-act="back">'+ic("back",20)+'</button>':'')+
+    '<div class="ttl">'+(sub?'<span>'+esc(sub)+'</span>':'')+'<b>'+esc(title)+'</b></div>'+
+    '<span class="dot '+ui.sync+'"></span>'+
+    '<button class="langbtn" data-act="lang-sheet">'+ic("globe",16)+esc(LANG_LABEL[S.lang])+'</button>'+
+  '</div>';
+}
+function navBar(){
+  var due=dueList().length;
+  return '<div class="nav"><div class="in">'+
+    '<button class="'+(route.name==="home"?"on":"")+'" data-act="tab" data-tab="home">'+ic("book")+esc(t("nav_due"))+'</button>'+
+    '<button class="'+(route.name==="yaad"?"on":"")+'" data-act="tab" data-tab="yaad">'+ic("bell")+esc(t("nav_remind"))+(due?'<span class="badge">'+due+'</span>':'')+'</button>'+
+    '<button class="'+(route.name==="dukaan"?"on":"")+'" data-act="tab" data-tab="dukaan">'+ic("store")+esc(t("nav_shop"))+'</button>'+
+    '</div></div>';
+}
+
+/* ---------- views ---------- */
+function viewLogin(){
+  var nw = ui.loginTab==="new";
+  var h='<div class="login"><div class="logo">₹</div><h2>'+esc(t("login_title"))+'</h2>'+
+    '<p class="tag">'+esc(t("login_tag"))+'</p>'+
+    '<div class="seg" style="margin:18px 14px 0">'+
+      '<button class="'+(nw?"on":"")+'" data-act="login-tab" data-tab="new">'+esc(t("login_new"))+'</button>'+
+      '<button class="'+(nw?"":"on")+'" data-act="login-tab" data-tab="old">'+esc(t("login_old"))+'</button>'+
+    '</div>';
+  if(nw){
+    h+='<label class="field"><span>'+esc(t("f_shopname"))+'</span><input id="fShop" placeholder="'+esc(t("ph_shopname"))+'"></label>'+
+       '<label class="field"><span>'+esc(t("f_phone"))+'</span><input id="fPhone" inputmode="numeric" maxlength="10" placeholder="'+esc(t("ph_phone"))+'"></label>'+
+       '<label class="field"><span>'+esc(t("f_pin"))+'</span><input id="fPin" inputmode="numeric" maxlength="6" type="password" placeholder="'+esc(t("ph_pin"))+'"></label>'+
+       '<p class="hint">'+esc(t("pin_hint"))+'</p>'+
+       '<div class="btnrow"><button class="btn" data-act="do-register">'+esc(t("btn_open"))+'</button></div>';
+  }else{
+    h+='<label class="field"><span>'+esc(t("f_phone"))+'</span><input id="fPhone" inputmode="numeric" maxlength="10" placeholder="'+esc(t("ph_phone"))+'"></label>'+
+       '<label class="field"><span>'+esc(t("f_pin"))+'</span><input id="fPin" inputmode="numeric" maxlength="6" type="password" placeholder="PIN"></label>'+
+       '<div class="btnrow"><button class="btn" data-act="do-login">'+esc(t("btn_enter"))+'</button></div>';
+  }
+  h+='<div class="err" id="loginErr"></div>'+
+     '<div style="text-align:center;margin-top:26px"><button class="langbtn" style="margin:0 auto" data-act="lang-sheet">'+ic("globe",16)+esc(LANG_LABEL[S.lang])+'</button></div>';
+  return h+'</div>';
+}
+function viewHome(){
+  var tt=totals(), rows=balanceRows(ui.all);
+  if(ui.search){
+    var q=ui.search.toLowerCase();
+    rows=rows.filter(function(r){ return String(r.c.name).toLowerCase().indexOf(q)>=0 || String(r.c.phone||"").indexOf(q)>=0; });
+  }
+  var h=appbar((S.shop&&S.shop.name)||t("app_name"), t("nav_due"), false);
+  h+='<div class="hero"><div class="lbl">'+esc(t("home_due_label"))+'</div>'+
+     '<div class="big"><small>₹</small>'+inr(tt.out)+'</div>'+
+     '<div class="sub"><span class="pill">'+esc(t("home_people",{n:tt.people}))+'</span></div></div>';
+  h+='<div class="searchrow"><div class="searchbox">'+ic("search",19)+
+     '<input id="fSearch" placeholder="'+esc(t("search_ph"))+'" value="'+esc(ui.search)+'"></div>'+
+     '<button class="chip '+(ui.all?"on":"")+'" data-act="toggle-all">'+esc(ui.all?t("chip_all"):t("chip_due"))+'</button></div>';
+  h+='<div class="list">';
+  if(!rows.length){
+    h+='<div class="empty">'+(S.customers.length? esc(t("empty_nomatch")) : t("empty_none"))+'</div>';
+  }else{
+    rows.forEach(function(r){
+      h+='<button class="row" data-act="open-customer" data-id="'+esc(r.c.id)+'">'+
+          '<span class="avatar">'+esc(initial(r.c.name))+'</span>'+
+          '<span class="nm"><b>'+esc(r.c.name)+'</b><span>'+(r.bal>0.5 ? esc(t("row_days",{n:r.days})) : esc(t("row_clear")))+'</span></span>'+
+          '<span class="amt '+(r.bal>0.5?"":"zero")+'">₹'+inr(Math.abs(r.bal))+'</span>'+
+          '<span class="chev">'+ic("chev",18)+'</span></button>';
+    });
+  }
+  h+='</div><div class="spacer"></div>';
+  h+='<button class="fab" data-act="new-customer">'+ic("plus",26)+'</button>';
+  return h+navBar();
+}
+function viewCustomer(){
+  var c=custById(route.id);
+  if(!c){ route={name:"home",id:null}; return viewHome(); }
+  var bal=balOf(c.id), es=entriesOf(c.id), since=dueSince(c.id);
+  var h=appbar(c.name, t("nav_due"), true);
+  h+='<div class="hero"><div class="lbl">'+esc(bal>0.5?t("cust_due"):t("cust_clear"))+'</div>'+
+     '<div class="big"><small>₹</small>'+inr(Math.abs(bal))+'</div>'+
+     '<div class="sub">'+(c.phone?'<span class="pill">'+esc(phonePretty(c.phone))+'</span>':'<span class="pill">'+esc(t("cust_nophone"))+'</span>')+
+       (bal>0.5 && since ? '<span class="pill">'+esc(t("row_days",{n:daysSince(since)}))+'</span>' : '')+'</div></div>';
+  h+='<div class="btnrow">'+
+      '<button class="btn red" data-act="add-udhaar" data-id="'+esc(c.id)+'">'+esc(t("btn_udhaar"))+'</button>'+
+      '<button class="btn" data-act="add-jama" data-id="'+esc(c.id)+'">'+esc(t("btn_jama"))+'</button>'+
+     '</div>';
+  if(bal>0.5){
+    h+='<div class="btnrow"><button class="btn wa" data-act="wa-sheet" data-id="'+esc(c.id)+'">'+ic("wa",20)+esc(t("btn_wa"))+'</button></div>';
+  }
+  h+='<div class="sechead">'+esc(t("sec_history"))+'</div><div class="list">';
+  if(!es.length){
+    h+='<div class="empty">'+esc(t("empty_entries"))+'</div>';
+  }else{
+    es.slice().reverse().forEach(function(e){
+      var isU=e.kind==="udhaar";
+      h+='<div class="ent">'+
+          '<span class="ic '+(isU?"u":"j")+'">'+ic(isU?"up":"down",17)+'</span>'+
+          '<span class="mid"><b>'+esc(isU?t("ent_udhaar"):t("ent_jama"))+'</b>'+
+            '<span>'+esc(fmtDate(e.entry_date))+(e.note?(" · "+esc(e.note)):"")+'</span></span>'+
+          '<span class="val '+(isU?"u":"j")+'">'+(isU?"+":"−")+'₹'+inr(e.amount)+'</span>'+
+          '<button class="del" data-act="del-entry" data-id="'+esc(e.id)+'" data-cid="'+esc(c.id)+'">'+ic("trash",17)+'</button>'+
+         '</div>';
+    });
+  }
+  h+='</div><div class="btnrow"><button class="btn ghost" data-act="edit-customer" data-id="'+esc(c.id)+'">'+esc(t("btn_edit_cust"))+'</button></div>';
+  h+='<div class="spacer"></div>';
+  return h+navBar();
+}
+function viewYaad(){
+  var list=dueList(), gap=reminderDays();
+  var h=appbar(t("yaad_t"), t("nav_remind"), false);
+  h+='<div class="card"><h3>'+esc(list.length? t("yaad_head",{n:list.length}) : t("yaad_head_none"))+'</h3>'+
+     '<p>'+esc(list.length? t("yaad_sub",{n:gap}) : t("yaad_sub_none",{n:gap}))+'</p></div>';
+  if(list.length){
+    h+='<div class="list">';
+    list.forEach(function(r){
+      var sent = S.reminded[r.c.id]===todayISO();
+      h+='<div class="wa-row"><span class="avatar">'+esc(initial(r.c.name))+'</span>'+
+          '<span class="mid"><b>'+esc(r.c.name)+'</b><span>₹'+inr(r.bal)+' · '+esc(t("row_days",{n:r.days}))+
+            (sent?' · <span class="sent">'+esc(t("sent_today"))+'</span>':'')+'</span></span>'+
+          '<button class="go'+(r.c.phone?"":" muted")+'" data-act="wa-sheet" data-id="'+esc(r.c.id)+'">'+
+            esc(r.c.phone?t("btn_send_wa"):t("btn_add_num"))+'</button></div>';
+    });
+    h+='</div>';
+  }
+  h+='<div class="spacer"></div>';
+  return h+navBar();
+}
+function viewDukaan(){
+  var tt=totals();
+  var h=appbar(t("shop_manage"), (S.shop&&S.shop.name)||"", false);
+  h+='<div class="card"><div class="kv"><span>'+esc(t("f_shopname"))+'</span><b>'+esc((S.shop&&S.shop.name)||"")+'</b></div>'+
+     '<div class="kv"><span>'+esc(t("f_phone"))+'</span><b>'+esc(phonePretty((S.shop&&S.shop.phone)||""))+'</b></div>'+
+     '<div class="kv"><span>'+esc(t("home_due_label"))+'</span><b>₹'+inr(tt.out)+'</b></div>'+
+     '<div class="kv"><span>'+esc(t("nav_due"))+'</span><b>'+esc(t("home_people",{n:tt.people}))+'</b></div></div>';
+  h+='<div class="sechead">'+esc(t("lang_title"))+'</div><div class="seg" style="margin:0 14px">';
+  LANGS.forEach(function(L){
+    h+='<button class="'+(S.lang===L?"on":"")+'" data-act="set-lang" data-lang="'+L+'">'+esc(LANG_LABEL[L])+'</button>';
+  });
+  h+='</div>';
+  h+='<label class="field"><span>'+esc(t("f_shopname"))+'</span><input id="sName" value="'+esc((S.shop&&S.shop.name)||"")+'"></label>';
+  h+='<label class="field"><span>'+esc(t("f_remind_days"))+'</span><input id="sDays" inputmode="numeric" value="'+reminderDays()+'"></label>';
+  h+='<label class="field"><span>'+esc(t("f_tpl"))+'</span><textarea id="sTpl">'+esc((S.shop&&S.shop.msg_template)||t("tpl_default"))+'</textarea></label>';
+  h+='<p class="hint">'+esc(t("tpl_hint"))+'</p>';
+  h+='<div class="btnrow"><button class="btn" data-act="save-shop">'+esc(t("btn_save_shop"))+'</button></div>';
+  h+='<div class="card" style="margin-top:16px"><h3>'+esc(t("safe_t"))+'</h3><p>'+esc(t("safe_b"))+'</p></div>';
+  h+='<div class="btnrow"><button class="btn ghost" data-act="logout">'+esc(t("btn_logout"))+'</button></div>';
+  h+='<div class="spacer"></div>';
+  return h+navBar();
+}
+function render(){
+  var app=document.getElementById("app");
+  if(!S.token){ app.innerHTML=viewLogin(); return; }
+  if(route.name==="customer") app.innerHTML=viewCustomer();
+  else if(route.name==="yaad") app.innerHTML=viewYaad();
+  else if(route.name==="dukaan") app.innerHTML=viewDukaan();
+  else app.innerHTML=viewHome();
+}
+
+/* ---------- sheets ---------- */
+function openSheet(html){
+  document.getElementById("sheet").innerHTML='<div class="grab"></div>'+html;
+  document.getElementById("sheetWrap").classList.add("open");
+}
+function closeSheet(){
+  document.getElementById("sheetWrap").classList.remove("open");
+  document.getElementById("sheet").innerHTML="";
+}
+function langSheet(){
+  var h='<h2>'+esc(t("lang_title"))+'</h2><p class="sub">'+esc(t("lang_sub"))+'</p><div class="foot">';
+  LANGS.forEach(function(L){
+    h+='<button class="btn '+(S.lang===L?"":"ghost")+'" data-act="set-lang" data-lang="'+L+'">'+esc(LANG_LABEL[L])+'</button>';
+  });
+  h+='<button class="btn ghost" data-act="sheet-close">'+esc(t("btn_cancel"))+'</button></div>';
+  openSheet(h);
+}
+function entrySheet(kind, cid){
+  var c=custById(cid); if(!c) return;
+  var bal=balOf(cid), isPay=kind==="jama";
+  var quick = isPay
+    ? (bal>0.5 ? '<button data-act="quick-amt" data-v="'+bal+'">'+esc(t("quick_full",{amt:inr(bal)}))+'</button>' : "")
+    : ["100","500","1000"].map(function(v){ return '<button data-act="quick-amt" data-v="'+v+'">₹'+v+'</button>'; }).join("");
+  var h='<h2>'+esc(isPay?t("sheet_jama_t"):t("sheet_udhaar_t"))+'</h2>'+
+    '<p class="sub">'+esc(c.name)+(bal>0.5?(' · '+esc(t("sub_due_now",{amt:inr(bal)}))):'')+'</p>'+
+    '<div class="amount-in"><span>₹</span><input id="eAmt" inputmode="decimal" placeholder="0" '+(isPay&&bal>0.5?'value="'+bal+'"':'')+'></div>'+
+    '<div class="quick">'+quick+'</div>'+
+    '<div class="datein"><input type="date" id="eDate" value="'+todayISO()+'"></div>'+
+    '<label class="field" style="margin:14px 0 0"><span>'+esc(t("f_note"))+'</span><input id="eNote" placeholder="'+esc(t("ph_note"))+'"></label>'+
+    '<div class="foot"><button class="btn '+(isPay?"":"red")+'" data-act="save-entry" data-kind="'+kind+'" data-cid="'+esc(cid)+'">'+esc(t("btn_save"))+'</button>'+
+    '<button class="btn ghost" data-act="sheet-close">'+esc(t("btn_cancel"))+'</button></div>'+
+    '<div class="err" id="entryErr"></div>';
+  openSheet(h);
+  setTimeout(function(){ var el=document.getElementById("eAmt"); if(el){ el.focus(); try{el.select();}catch(e){} } },140);
+}
+function customerSheet(cid){
+  var c = cid ? custById(cid) : null;
+  var h='<h2>'+esc(c?t("sheet_edit_cust"):t("sheet_new_cust"))+'</h2>'+
+    '<p class="sub">'+esc(c?"":t("sub_new_cust"))+'</p>'+
+    '<label class="field" style="margin:14px 0 0"><span>'+esc(t("f_name"))+'</span><input id="cName" value="'+esc(c?c.name:"")+'" placeholder="'+esc(t("ph_name"))+'"></label>'+
+    '<label class="field" style="margin:14px 0 0"><span>'+esc(t("f_phone_opt"))+'</span><input id="cPhone" inputmode="numeric" maxlength="10" value="'+esc(c&&c.phone?c.phone:"")+'" placeholder="'+esc(t("ph_phone"))+'"></label>'+
+    (c?'':'<label class="field" style="margin:14px 0 0"><span>'+esc(t("f_opening"))+'</span><input id="cOpen" inputmode="decimal" placeholder="0"></label>'+
+       '<p class="hint" style="margin:7px 0 0">'+esc(t("opening_hint"))+'</p>')+
+    '<div class="foot"><button class="btn" data-act="save-customer" data-id="'+esc(c?c.id:"")+'">'+esc(t("btn_save"))+'</button>'+
+    '<button class="btn ghost" data-act="sheet-close">'+esc(t("btn_cancel"))+'</button></div>'+
+    '<div class="err" id="custErr"></div>';
+  openSheet(h);
+  setTimeout(function(){ var el=document.getElementById("cName"); if(el) el.focus(); },140);
+}
+function waSheet(cid){
+  var c=custById(cid); if(!c) return;
+  var bal=balOf(cid);
+  if(!c.phone){
+    openSheet('<h2>'+esc(t("sheet_nophone_t"))+'</h2><p class="sub">'+esc(t("sheet_nophone_sub",{name:c.name}))+'</p>'+
+      '<div class="foot"><button class="btn" data-act="edit-customer" data-id="'+esc(cid)+'">'+esc(t("btn_add_num"))+'</button>'+
+      '<button class="btn ghost" data-act="sheet-close">'+esc(t("btn_cancel"))+'</button></div>');
+    return;
+  }
+  var msg=buildMsg(c,bal);
+  var url="https://wa.me/"+waPhone(c.phone)+"?text="+encodeURIComponent(msg);
+  var h='<h2>'+esc(t("sheet_wa_t"))+'</h2><p class="sub">'+esc(t("sheet_wa_sub"))+'</p>'+
+    '<div class="cb">'+
+      '<div class="r"><span>'+esc(t("cb_name"))+'</span><b>'+esc(c.name)+'</b></div>'+
+      '<div class="r"><span>'+esc(t("cb_phone"))+'</span><b>'+esc(phonePretty(c.phone))+'</b></div>'+
+      '<div class="r"><span>'+esc(t("cb_due"))+'</span><b style="color:#b3261e">₹'+inr(bal)+'</b></div>'+
+    '</div><div class="prev">'+esc(msg)+'</div>'+
+    '<div class="foot"><button class="btn wa" data-act="wa-open" data-id="'+esc(cid)+'" data-url="'+esc(url)+'">'+ic("wa",20)+esc(t("btn_wa_open"))+'</button>'+
+    '<button class="btn ghost" data-act="sheet-close">'+esc(t("btn_cancel"))+'</button></div>';
+  openSheet(h);
+}
+function delEntrySheet(eid, cid){
+  var e=null; S.entries.forEach(function(x){ if(x.id===eid) e=x; });
+  if(!e) return;
+  openSheet('<h2>'+esc(t("toast_entry_del"))+'?</h2><p class="sub">'+esc(e.kind==="udhaar"?t("ent_udhaar"):t("ent_jama"))+' · ₹'+inr(e.amount)+' · '+esc(fmtDate(e.entry_date))+'</p>'+
+    '<div class="foot"><button class="btn red" data-act="confirm-del-entry" data-id="'+esc(eid)+'" data-cid="'+esc(cid)+'">'+esc(t("del_yes"))+'</button>'+
+    '<button class="btn ghost" data-act="sheet-close">'+esc(t("btn_cancel"))+'</button></div>');
+}
+
+/* ---------- write ops ---------- */
+function addEntry(cid, kind, amount, date, note){
+  var id=uuid();
+  S.entries.push({id:id, customer_id:cid, kind:kind, amount:amount, entry_date:date, note:note||"", created_at:new Date().toISOString()});
+  save();
+  queue("ud_add_entry",{p_token:S.token, p_id:id, p_customer_id:cid, p_kind:kind, p_amount:amount, p_date:date, p_note:note||""});
+}
+/* ---------- events ---------- */
+document.addEventListener("click", function(ev){
+  var el=ev.target.closest("[data-act]");
+  if(!el) return;
+  var act=el.getAttribute("data-act"), id=el.getAttribute("data-id");
+
+  if(act==="login-tab"){ ui.loginTab=el.getAttribute("data-tab"); render(); return; }
+  if(act==="tab"){ route={name:el.getAttribute("data-tab"), id:null}; render(); window.scrollTo(0,0); return; }
+  if(act==="back"){ route={name:"home", id:null}; render(); window.scrollTo(0,0); return; }
+  if(act==="open-customer"){ route={name:"customer", id:id}; render(); window.scrollTo(0,0); return; }
+  if(act==="toggle-all"){ ui.all=!ui.all; render(); return; }
+  if(act==="sheet-close"){ closeSheet(); return; }
+  if(act==="lang-sheet"){ langSheet(); return; }
+  if(act==="set-lang"){
+    S.lang=el.getAttribute("data-lang"); save(); closeSheet();
+    if(route.name==="dukaan") render(); else render();
+    showToast(LANG_LABEL[S.lang]); return;
+  }
+  if(act==="new-customer"){ customerSheet(null); return; }
+  if(act==="edit-customer"){ customerSheet(id); return; }
+  if(act==="add-udhaar"){ entrySheet("udhaar", id); return; }
+  if(act==="add-jama"){ entrySheet("jama", id); return; }
+  if(act==="quick-amt"){ var f=document.getElementById("eAmt"); if(f) f.value=el.getAttribute("data-v"); return; }
+  if(act==="del-entry"){ delEntrySheet(id, el.getAttribute("data-cid")); return; }
+  if(act==="confirm-del-entry"){
+    S.entries=S.entries.filter(function(e){ return e.id!==id; });
+    save(); queue("ud_del_entry",{p_token:S.token, p_id:id});
+    closeSheet(); render(); showToast(t("toast_entry_del")); return;
+  }
+  if(act==="wa-sheet"){ waSheet(id); return; }
+  if(act==="wa-open"){
+    var url=el.getAttribute("data-url");
+    S.reminded[id]=todayISO(); save(); closeSheet();
+    window.open(url, "_blank");
+    showToast(t("toast_wa_open"));
+    if(route.name==="yaad") render();
+    return;
+  }
+  if(act==="logout"){ if(confirm(t("logout_confirm"))) doLogout(false); return; }
+  if(act==="save-shop"){
+    var nm=(document.getElementById("sName")||{}).value||"";
+    var dd=parseInt((document.getElementById("sDays")||{}).value||"15",10)||15;
+    var tp=(document.getElementById("sTpl")||{}).value||"";
+    S.shop=Object.assign({}, S.shop, {name:nm, reminder_days:dd, msg_template:tp});
+    save();
+    queue("ud_update_shop",{p_token:S.token, p_name:nm, p_reminder_days:dd, p_msg_template:tp});
+    showToast(t("toast_saved")); render(); return;
+  }
+  if(act==="save-customer"){
+    var name=((document.getElementById("cName")||{}).value||"").trim();
+    var phone=((document.getElementById("cPhone")||{}).value||"").replace(/\D/g,"");
+    var openEl=document.getElementById("cOpen");
+    var openBal=openEl?(Number(String(openEl.value).replace(/[^0-9.]/g,""))||0):0;
+    var errEl=document.getElementById("custErr");
+    if(!name){ if(errEl) errEl.textContent=t("err_need_name"); return; }
+    if(phone && phone.length!==10){ if(errEl) errEl.textContent=t("err_need_phone"); return; }
+    var cid=id||uuid();
+    if(id){
+      var c=custById(id);
+      if(c){ c.name=name; c.phone=phone; }
+      save(); queue("ud_add_customer",{p_token:S.token, p_id:cid, p_name:name, p_phone:phone});
+      closeSheet(); render(); showToast(t("toast_cust_updated"));
+    }else{
+      S.customers.push({id:cid, name:name, phone:phone, created_at:new Date().toISOString()});
+      save(); queue("ud_add_customer",{p_token:S.token, p_id:cid, p_name:name, p_phone:phone});
+      if(openBal>0) addEntry(cid,"udhaar",openBal,todayISO(),"");
+      closeSheet(); route={name:"customer", id:cid}; render(); showToast(t("toast_cust_added"));
+    }
+    return;
+  }
+  if(act==="save-entry"){
+    var kind=el.getAttribute("data-kind"), cid2=el.getAttribute("data-cid");
+    var amt=Number(String((document.getElementById("eAmt")||{}).value||"").replace(/[^0-9.]/g,""))||0;
+    var dt=(document.getElementById("eDate")||{}).value||todayISO();
+    var note=((document.getElementById("eNote")||{}).value||"").trim();
+    var err2=document.getElementById("entryErr");
+    if(!(amt>0)){ if(err2) err2.textContent=t("err_need_amount"); return; }
+    addEntry(cid2, kind, amt, dt, note);
+    closeSheet(); render();
+    showToast(kind==="jama" ? t("toast_jama",{amt:inr(amt)}) : t("toast_udhaar",{amt:inr(amt)}));
+    return;
+  }
+  if(act==="do-register"){
+    var sName=((document.getElementById("fShop")||{}).value||"").trim();
+    var sPhone=((document.getElementById("fPhone")||{}).value||"").replace(/\D/g,"");
+    var sPin=((document.getElementById("fPin")||{}).value||"").trim();
+    var le=document.getElementById("loginErr");
+    if(!sName){ if(le) le.textContent=t("err_need_shop"); return; }
+    if(sPhone.length!==10){ if(le) le.textContent=t("err_need_phone"); return; }
+    if(sPin.length<4){ if(le) le.textContent=t("err_need_pinlen"); return; }
+    el.disabled=true;
+    rpc("ud_register",{p_name:sName,p_phone:sPhone,p_pin:sPin}).then(function(res){
+      S.token=res.token; S.shop=res.state.shop; S.customers=res.state.customers||[]; S.entries=res.state.entries||[]; save();
+      setSync("ok"); route={name:"home",id:null}; render(); showToast(t("toast_registered"));
+    }, function(e){ el.disabled=false; if(le) le.textContent=loginError(e.code); });
+    return;
+  }
+  if(act==="do-login"){
+    var lPhone=((document.getElementById("fPhone")||{}).value||"").replace(/\D/g,"");
+    var lPin=((document.getElementById("fPin")||{}).value||"").trim();
+    var le2=document.getElementById("loginErr");
+    if(lPhone.length!==10){ if(le2) le2.textContent=t("err_need_phone"); return; }
+    if(!lPin){ if(le2) le2.textContent=t("err_need_pin"); return; }
+    el.disabled=true;
+    rpc("ud_login",{p_phone:lPhone,p_pin:lPin}).then(function(res){
+      S.token=res.token; S.shop=res.state.shop; S.customers=res.state.customers||[]; S.entries=res.state.entries||[]; save();
+      setSync("ok"); route={name:"home",id:null}; render(); showToast(t("toast_login_back"));
+    }, function(e){ el.disabled=false; if(le2) le2.textContent=loginError(e.code); });
+    return;
+  }
+});
+document.addEventListener("input", function(ev){
+  if(ev.target && ev.target.id==="fSearch"){
+    ui.search=ev.target.value;
+    var pos=ev.target.selectionStart;
+    document.getElementById("app").innerHTML=viewHome();
+    var f=document.getElementById("fSearch");
+    if(f){ f.focus(); try{ f.setSelectionRange(pos,pos); }catch(e){} }
+  }
+});
+document.getElementById("sheetWrap").addEventListener("click", function(ev){
+  if(ev.target.id==="sheetWrap") closeSheet();
+});
+
+/* ---------- boot ---------- */
+render();
+setSync(S.token ? "ok" : "idle");
+if(S.token){
+  flush().then(refresh);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden && S.token) refresh(); });
+}
+</script>
+</body>
+</html>
