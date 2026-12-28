@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#0f7a45">
 <meta name="description" content="Udhaar Hisaab - dukaan ka udhaar, jama aur reminder ek jagah.">
 <meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
 <title>Udhaar Hisaab</title>
 <style>
   :root{
@@ -384,6 +387,28 @@ hinglish: {forgot:"PIN bhool gaye?", reset_t:"PIN reset karo", reset_sub:"Recove
 };
 Object.keys(EXTRA).forEach(function(L){ Object.assign(I18N[L], EXTRA[L]); });
 
+var EXTRA2 = {
+hi: {btn_share:"हिसाब भेजो", share_t:"हिसाब भेजो", share_sub:"सिर्फ इतना जाएगा: नाम, बाकी रकम और एंट्री की लिस्ट। नंबर नहीं जाएगा।",
+  share_link:"लिंक (30 दिन चलेगा)", share_copy:"लिंक कॉपी करो", btn_share_open:"व्हाट्सएप पर भेजो",
+  share_loading:"लिंक बन रहा है…", share_page_head:"आपका हिसाब", share_from:"{shop} ने यह हिसाब भेजा है",
+  share_bad:"यह लिंक पुराना हो गया है", share_bad_sub:"दुकान से नया लिंक मांगो।",
+  share_msg:"नमस्ते {name} जी, {shop} से। आपका ₹{amount} बाकी है। पूरा हिसाब इस लिंक पर देख लीजिए: {link}",
+  share_copied:"लिंक कॉपी हो गया"},
+en: {btn_share:"Send ledger", share_t:"Send the ledger", share_sub:"Only this goes out: name, pending amount and the entry list. No phone number.",
+  share_link:"Link (valid 30 days)", share_copy:"Copy link", btn_share_open:"Send on WhatsApp",
+  share_loading:"Making the link…", share_page_head:"Your ledger", share_from:"This ledger was sent by {shop}",
+  share_bad:"This link has expired", share_bad_sub:"Ask the shop for a new link.",
+  share_msg:"Hello {name}, this is {shop}. ₹{amount} is pending from your side. You can see the full ledger here: {link}",
+  share_copied:"Link copied"},
+hinglish: {btn_share:"Hisaab bhejo", share_t:"Hisaab bhejo", share_sub:"Sirf itna jaayega: naam, baaki rakam aur entry ki list. Number nahi jaayega.",
+  share_link:"Link (30 din chalega)", share_copy:"Link copy karo", btn_share_open:"WhatsApp par bhejo",
+  share_loading:"Link ban raha hai…", share_page_head:"Aapka hisaab", share_from:"{shop} ne ye hisaab bheja hai",
+  share_bad:"Ye link purana ho gaya hai", share_bad_sub:"Dukaan se naya link maango.",
+  share_msg:"Namaste {name} ji, {shop} se. Aapka ₹{amount} baaki hai. Poora hisaab is link par dekh lijiye: {link}",
+  share_copied:"Link copy ho gaya"}
+};
+Object.keys(EXTRA2).forEach(function(L){ Object.assign(I18N[L], EXTRA2[L]); });
+
 function blank(){ return {token:null, shop:null, customers:[], entries:[], pending:[], reminded:{}, lang:"hinglish"}; }
 function load(){
   try{ var raw=localStorage.getItem(LS_KEY); if(raw){ var o=JSON.parse(raw); var b=Object.assign(blank(),o); if(LANGS.indexOf(b.lang)<0) b.lang="hinglish"; return b; } }catch(e){}
@@ -680,6 +705,7 @@ function viewCustomer(){
      '</div>';
   if(bal>0.5){
     h+='<div class="btnrow"><button class="btn wa" data-act="wa-sheet" data-id="'+esc(c.id)+'">'+ic("wa",20)+esc(t("btn_wa"))+'</button></div>';
+    h+='<div class="btnrow"><button class="btn ghost" data-act="share-sheet" data-id="'+esc(c.id)+'">'+esc(t("btn_share"))+'</button></div>';
   }
   h+='<div class="sechead">'+esc(t("sec_history"))+'</div><div class="list">';
   if(!es.length){
@@ -746,6 +772,7 @@ function viewDukaan(){
 }
 function render(){
   var app=document.getElementById("app");
+  if(SHARE) return;
   if(!S.token){ app.innerHTML=viewLogin(); return; }
   if(route.name==="customer") app.innerHTML=viewCustomer();
   else if(route.name==="yaad") app.innerHTML=viewYaad();
@@ -849,6 +876,56 @@ function resetSheet(){
     '<div class="err" id="resetErr"></div>');
 }
 
+var SHARE = (location.hash.match(/^#s=([A-Za-z0-9]+)$/)||[])[1] || null;
+function renderShare(d){
+  var app=document.getElementById("app");
+  if(!d){
+    app.innerHTML='<div class="appbar"><div class="ttl"><span>Udhaar Hisaab</span><b>'+esc(t("share_page_head"))+'</b></div></div>'+
+      '<div class="card" style="margin-top:22px"><h3>'+esc(t("share_bad"))+'</h3><p>'+esc(t("share_bad_sub"))+'</p></div>';
+    return;
+  }
+  var bal=num(d.balance);
+  var h='<div class="appbar"><div class="ttl"><span>'+esc(d.shop)+'</span><b>'+esc(t("share_page_head"))+'</b></div></div>';
+  h+='<div class="hero"><div class="lbl">'+esc(bal>0.5?t("cust_due"):t("cust_clear"))+'</div>'+
+     '<div class="big"><small>₹</small>'+inr(Math.abs(bal))+'</div>'+
+     '<div class="sub"><span class="pill">'+esc(d.name)+'</span></div></div>';
+  h+='<div class="sechead">'+esc(t("sec_history"))+'</div><div class="list">';
+  var es=(d.entries||[]).slice().reverse();
+  if(!es.length){ h+='<div class="empty">'+esc(t("empty_entries"))+'</div>'; }
+  es.forEach(function(e){
+    var isU=e.kind==="udhaar";
+    h+='<div class="ent"><span class="ic '+(isU?"u":"j")+'">'+ic(isU?"up":"down",17)+'</span>'+
+       '<span class="mid"><b>'+esc(isU?t("ent_udhaar"):t("ent_jama"))+'</b><span>'+esc(fmtDate(e.entry_date))+
+         (e.note?(" · "+esc(e.note)):"")+'</span></span>'+
+       '<span class="val '+(isU?"u":"j")+'">'+(isU?"+":"−")+'₹'+inr(e.amount)+'</span></div>';
+  });
+  h+='</div><p class="hint" style="margin-top:16px;text-align:center">'+esc(t("share_from",{shop:d.shop}))+'</p>';
+  h+='<p class="hint" style="text-align:center;opacity:.65">Udhaar Hisaab</p><div class="spacer"></div>';
+  app.innerHTML=h;
+}
+function shareSheet(cid){
+  var c=custById(cid); if(!c) return;
+  var bal=balOf(cid);
+  openSheet('<h2>'+esc(t("share_t"))+'</h2><p class="sub">'+esc(t("share_loading"))+'</p>');
+  rpc("ud_make_share",{p_token:S.token,p_customer_id:cid}).then(function(res){
+    var link="https://rahulmaida.com/udhaar/#s="+res.token;
+    var msg=t("share_msg",{name:String(c.name).split(" ")[0], shop:(S.shop&&S.shop.name)||"", amount:inr(bal), link:link});
+    var url = c.phone ? ("https://wa.me/"+waPhone(c.phone)+"?text="+encodeURIComponent(msg)) : null;
+    var h='<h2>'+esc(t("share_t"))+'</h2><p class="sub">'+esc(t("share_sub"))+'</p>'+
+      '<div class="cb">'+
+        '<div class="r"><span>'+esc(t("cb_name"))+'</span><b>'+esc(c.name)+'</b></div>'+
+        '<div class="r"><span>'+esc(t("cb_due"))+'</span><b style="color:#b3261e">₹'+inr(bal)+'</b></div>'+
+        '<div class="r"><span>'+esc(t("share_link"))+'</span><b style="font-size:11.5px;word-break:break-all">'+esc(link)+'</b></div>'+
+      '</div>'+
+      '<div class="prev">'+esc(msg)+'</div>'+
+      '<div class="foot">'+
+      (url?'<button class="btn wa" data-act="wa-open" data-id="'+esc(cid)+'" data-url="'+esc(url)+'">'+ic("wa",20)+esc(t("btn_share_open"))+'</button>':'')+
+      '<button class="btn ghost" data-act="share-copy" data-link="'+esc(link)+'">'+esc(t("share_copy"))+'</button>'+
+      '<button class="btn ghost" data-act="sheet-close">'+esc(t("btn_cancel"))+'</button></div>';
+    openSheet(h);
+  }, function(e){ openSheet('<h2>'+esc(t("share_t"))+'</h2><p class="sub">'+esc(t("err_generic"))+'</p><div class="foot"><button class="btn ghost" data-act="sheet-close">'+esc(t("btn_cancel"))+'</button></div>'); });
+}
+
 /* ---------- write ops ---------- */
 function addEntry(cid, kind, amount, date, note){
   var id=uuid();
@@ -892,6 +969,12 @@ document.addEventListener("click", function(ev){
     window.open(url, "_blank");
     showToast(t("toast_wa_open"));
     if(route.name==="yaad") render();
+    return;
+  }
+  if(act==="share-sheet"){ shareSheet(id); return; }
+  if(act==="share-copy"){
+    var lk=el.getAttribute("data-link");
+    try{ navigator.clipboard.writeText(lk); showToast(t("share_copied")); }catch(e){ showToast(lk); }
     return;
   }
   if(act==="reset-sheet"){ resetSheet(); return; }
@@ -1009,8 +1092,13 @@ document.getElementById("sheetWrap").addEventListener("click", function(ev){
 });
 
 /* ---------- boot ---------- */
-render();
-setSync(S.token ? "ok" : "idle");
+if(SHARE){
+  rpc("ud_share_view",{p_share:SHARE}).then(function(d){ renderShare(d); }, function(e){ renderShare(null); });
+}else{
+  render();
+  setSync(S.token ? "ok" : "idle");
+  if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("./sw.js"); }catch(e){} }
+}
 if(S.token){
   flush().then(refresh);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden && S.token) refresh(); });
