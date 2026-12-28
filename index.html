@@ -356,6 +356,34 @@ hinglish: {
 }
 };
 
+var EXTRA = {
+hi: {forgot:"पिन भूल गए?", reset_t:"पिन रीसेट करो", reset_sub:"रीकवरी कोड से नया पिन बनाओ।",
+  f_code:"रीकवरी कोड", ph_code:"XXXX-XXXX", f_newpin:"नया पिन", btn_reset:"नया पिन बनाओ",
+  err_bad_code:"कोड गलत है। दोबारा देखो।", rec_t:"रीकवरी कोड",
+  rec_sub:"यह कोड कहीं लिख लो। पिन भूल जाने पर इसी से नया पिन बनेगा।",
+  rec_warn:"कोड और पिन दोनों खो जाएं तो हिसाब खोलना मुश्किल होगा। डेटा सुरक्षित रहेगा।",
+  rec_new:"नया कोड बनाओ", rec_done:"लिख लिया, आगे बढ़ो", rec_copy:"कॉपी", rec_copied:"कॉपी हो गया",
+  rec_settings:"रीकवरी कोड", rec_settings_sub:"पिन भूल जाने पर काम आएगा",
+  toast_reset:"नया पिन बन गया", toast_rec_new:"नया रीकवरी कोड बन गया"},
+en: {forgot:"Forgot PIN?", reset_t:"Reset PIN", reset_sub:"Set a new PIN with your recovery code.",
+  f_code:"Recovery code", ph_code:"XXXX-XXXX", f_newpin:"New PIN", btn_reset:"Set new PIN",
+  err_bad_code:"That code is wrong. Check it again.", rec_t:"Recovery code",
+  rec_sub:"Write this code down somewhere. It is how you set a new PIN if you forget yours.",
+  rec_warn:"If both the code and the PIN are lost, opening the ledger gets hard. The data itself stays safe.",
+  rec_new:"Make a new code", rec_done:"Saved it, carry on", rec_copy:"Copy", rec_copied:"Copied",
+  rec_settings:"Recovery code", rec_settings_sub:"Use it if you forget the PIN",
+  toast_reset:"New PIN set", toast_rec_new:"New recovery code made"},
+hinglish: {forgot:"PIN bhool gaye?", reset_t:"PIN reset karo", reset_sub:"Recovery code se naya PIN banao.",
+  f_code:"Recovery code", ph_code:"XXXX-XXXX", f_newpin:"Naya PIN", btn_reset:"Naya PIN banao",
+  err_bad_code:"Code galat hai. Dobara check karo.", rec_t:"Recovery code",
+  rec_sub:"Ye code kahin likh lo. PIN bhool jaane par isi se naya PIN banega.",
+  rec_warn:"Code aur PIN dono kho jayein to hisaab kholna mushkil hoga. Data safe rahega.",
+  rec_new:"Naya code banao", rec_done:"Likh liya, aage badho", rec_copy:"Copy", rec_copied:"Copy ho gaya",
+  rec_settings:"Recovery code", rec_settings_sub:"PIN bhool jaane par kaam aayega",
+  toast_reset:"Naya PIN ban gaya", toast_rec_new:"Naya recovery code ban gaya"}
+};
+Object.keys(EXTRA).forEach(function(L){ Object.assign(I18N[L], EXTRA[L]); });
+
 function blank(){ return {token:null, shop:null, customers:[], entries:[], pending:[], reminded:{}, lang:"hinglish"}; }
 function load(){
   try{ var raw=localStorage.getItem(LS_KEY); if(raw){ var o=JSON.parse(raw); var b=Object.assign(blank(),o); if(LANGS.indexOf(b.lang)<0) b.lang="hinglish"; return b; } }catch(e){}
@@ -601,7 +629,8 @@ function viewLogin(){
   }else{
     h+='<label class="field"><span>'+esc(t("f_phone"))+'</span><input id="fPhone" inputmode="numeric" maxlength="10" placeholder="'+esc(t("ph_phone"))+'"></label>'+
        '<label class="field"><span>'+esc(t("f_pin"))+'</span><input id="fPin" inputmode="numeric" maxlength="6" type="password" placeholder="PIN"></label>'+
-       '<div class="btnrow"><button class="btn" data-act="do-login">'+esc(t("btn_enter"))+'</button></div>';
+       '<div class="btnrow"><button class="btn" data-act="do-login">'+esc(t("btn_enter"))+'</button></div>'+
+       '<div style="text-align:center;margin-top:14px"><button class="btn ghost sm" style="display:inline-flex;width:auto;padding:0 18px" data-act="reset-sheet">'+esc(t("forgot"))+'</button></div>';
   }
   h+='<div class="err" id="loginErr"></div>'+
      '<div style="text-align:center;margin-top:26px"><button class="langbtn" style="margin:0 auto" data-act="lang-sheet">'+ic("globe",16)+esc(LANG_LABEL[S.lang])+'</button></div>';
@@ -708,6 +737,8 @@ function viewDukaan(){
   h+='<label class="field"><span>'+esc(t("f_tpl"))+'</span><textarea id="sTpl">'+esc((S.shop&&S.shop.msg_template)||t("tpl_default"))+'</textarea></label>';
   h+='<p class="hint">'+esc(t("tpl_hint"))+'</p>';
   h+='<div class="btnrow"><button class="btn" data-act="save-shop">'+esc(t("btn_save_shop"))+'</button></div>';
+  h+='<div class="card" style="margin-top:16px"><h3>'+esc(t("rec_settings"))+'</h3><p>'+esc(t("rec_settings_sub"))+'</p>'+
+     '<div style="margin-top:12px"><button class="btn ghost sm" data-act="rec-new">'+esc(t("rec_new"))+'</button></div></div>';
   h+='<div class="card" style="margin-top:16px"><h3>'+esc(t("safe_t"))+'</h3><p>'+esc(t("safe_b"))+'</p></div>';
   h+='<div class="btnrow"><button class="btn ghost" data-act="logout">'+esc(t("btn_logout"))+'</button></div>';
   h+='<div class="spacer"></div>';
@@ -800,6 +831,24 @@ function delEntrySheet(eid, cid){
     '<button class="btn ghost" data-act="sheet-close">'+esc(t("btn_cancel"))+'</button></div>');
 }
 
+function recoverySheet(code){
+  var pretty = String(code||"").replace(/(.{4})(?=.)/g,"$1-");
+  openSheet('<h2>'+esc(t("rec_t"))+'</h2><p class="sub">'+esc(t("rec_sub"))+'</p>'+
+    '<div class="prev" style="text-align:center;font-size:25px;font-weight:800;letter-spacing:2px;padding:20px 12px">'+esc(pretty)+'</div>'+
+    '<p class="hint" style="margin:10px 0 0">'+esc(t("rec_warn"))+'</p>'+
+    '<div class="foot"><button class="btn" data-act="rec-done">'+esc(t("rec_done"))+'</button>'+
+    '<button class="btn ghost" data-act="rec-copy" data-code="'+esc(pretty)+'">'+esc(t("rec_copy"))+'</button></div>');
+}
+function resetSheet(){
+  openSheet('<h2>'+esc(t("reset_t"))+'</h2><p class="sub">'+esc(t("reset_sub"))+'</p>'+
+    '<label class="field" style="margin:14px 0 0"><span>'+esc(t("f_phone"))+'</span><input id="rPhone" inputmode="numeric" maxlength="10" placeholder="'+esc(t("ph_phone"))+'"></label>'+
+    '<label class="field" style="margin:14px 0 0"><span>'+esc(t("f_code"))+'</span><input id="rCode" placeholder="'+esc(t("ph_code"))+'" autocapitalize="characters"></label>'+
+    '<label class="field" style="margin:14px 0 0"><span>'+esc(t("f_newpin"))+'</span><input id="rPin" inputmode="numeric" maxlength="6" type="password" placeholder="'+esc(t("ph_pin"))+'"></label>'+
+    '<div class="foot"><button class="btn" data-act="do-reset">'+esc(t("btn_reset"))+'</button>'+
+    '<button class="btn ghost" data-act="sheet-close">'+esc(t("btn_cancel"))+'</button></div>'+
+    '<div class="err" id="resetErr"></div>');
+}
+
 /* ---------- write ops ---------- */
 function addEntry(cid, kind, amount, date, note){
   var id=uuid();
@@ -843,6 +892,33 @@ document.addEventListener("click", function(ev){
     window.open(url, "_blank");
     showToast(t("toast_wa_open"));
     if(route.name==="yaad") render();
+    return;
+  }
+  if(act==="reset-sheet"){ resetSheet(); return; }
+  if(act==="do-reset"){
+    var rp=((document.getElementById("rPhone")||{}).value||"").replace(/\D/g,"");
+    var rc=((document.getElementById("rCode")||{}).value||"").trim();
+    var rn=((document.getElementById("rPin")||{}).value||"").trim();
+    var re=document.getElementById("resetErr");
+    if(rp.length!==10){ if(re) re.textContent=t("err_need_phone"); return; }
+    if(!rc){ if(re) re.textContent=t("err_bad_code"); return; }
+    if(rn.length<4){ if(re) re.textContent=t("err_need_pinlen"); return; }
+    el.disabled=true;
+    rpc("ud_reset_pin",{p_phone:rp,p_code:rc,p_pin:rn}).then(function(res){
+      S.token=res.token; S.shop=res.state.shop; S.customers=res.state.customers||[]; S.entries=res.state.entries||[]; save();
+      setSync("ok"); closeSheet(); route={name:"home",id:null}; render(); showToast(t("toast_reset"));
+    }, function(e){ el.disabled=false; if(re) re.textContent=(e.code==="BAD_CODE"?t("err_bad_code"):loginError(e.code)); });
+    return;
+  }
+  if(act==="rec-new"){
+    rpc("ud_new_recovery",{p_token:S.token}).then(function(res){ recoverySheet(res.recovery); },
+      function(e){ showToast(t("err_generic")); });
+    return;
+  }
+  if(act==="rec-done"){ closeSheet(); return; }
+  if(act==="rec-copy"){
+    var cd=el.getAttribute("data-code");
+    try{ navigator.clipboard.writeText(cd); showToast(t("rec_copied")); }catch(e){ showToast(cd); }
     return;
   }
   if(act==="logout"){ if(confirm(t("logout_confirm"))) doLogout(false); return; }
@@ -901,6 +977,7 @@ document.addEventListener("click", function(ev){
     rpc("ud_register",{p_name:sName,p_phone:sPhone,p_pin:sPin}).then(function(res){
       S.token=res.token; S.shop=res.state.shop; S.customers=res.state.customers||[]; S.entries=res.state.entries||[]; save();
       setSync("ok"); route={name:"home",id:null}; render(); showToast(t("toast_registered"));
+      if(res.recovery) recoverySheet(res.recovery);
     }, function(e){ el.disabled=false; if(le) le.textContent=loginError(e.code); });
     return;
   }
